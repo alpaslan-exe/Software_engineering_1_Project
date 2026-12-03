@@ -1,6 +1,7 @@
 @startuml dialog-map-kiosk
 skinparam defaultFontName Inter
 skinparam shadowing false
+skinparam backgroundColor white
 skinparam state {
   BackgroundColor #F2F2F2
   BorderColor #333333
@@ -9,22 +10,36 @@ skinparam state {
   ArrowColor #333333
   ArrowFontSize 14
 }
+skinparam note {
+  BackgroundColor #FFFBE6
+  BorderColor #999999
+  FontSize 13
+}
 state "Clock Kiosk" as Kiosk {
   [*] --> Prompt
   state "Badge Prompt" as Prompt
   Prompt : entry / clear message
-  state "Welcome Message" as Welcome
-  Welcome : do / display(firstName, minutesLate)
-  state "Shift Length Message" as Length
-  Length : do / display(firstName, duration)
-  state "Error Message" as Err
-  Err : do / display(error)
 
-  Prompt --> Welcome : tapBadge(badgeID)\n[valid and not clocked in]
-  Welcome --> Prompt : after(5 s)
-  Prompt --> Length : tapBadge(badgeID)\n[valid and clocked in]
-  Length --> Prompt : after(5 s)
-  Prompt --> Err : tapBadge(badgeID)\n[unknown badge]
-  Err --> Prompt : after(5 s)
+  state Tap <<choice>>
+
+  state "Message" as Msg {
+    state "Welcome Message" as Welcome
+    Welcome : do / display(firstName, minutesLate)
+    state "Shift Length Message" as Length
+    Length : do / display(firstName, duration)
+    state "Error Message" as Err
+    Err : do / display(error)
+  }
+
+  Prompt --> Tap : tapBadge(badgeID)
+  Msg --> Tap : tapBadge(badgeID)\n[different badge]
+  Tap --> Welcome : [valid and no open shift, or open\nshift older than 16 h] / clock in\n(auto-close the old shift first)
+  Tap --> Length : [valid and open shift\n16 h old or less] / clock out
+  Tap --> Err : [unknown badge]
+  Msg --> Prompt : after(5 s)
 }
+note bottom of Kiosk
+  A repeat tap of the same badge within 60 s records nothing
+  and shows the previous message again (FR-2.1.7).
+end note
 @enduml

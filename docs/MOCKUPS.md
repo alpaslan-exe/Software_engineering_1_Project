@@ -10,6 +10,7 @@ Ground rules the mockups follow (use them when building the real pages):
 - Only three roles exist: **Worker, Supervisor, Manager**.
 - Clocking happens **only at the kiosk, with one badge tap** (FR-2.1.2, NFR-1.2). No page has a Clock in / Clock out button, and the kiosk has no buttons at all.
 - No break tracking (feature 1.10 is a v2 stretch goal).
+- No notification bell: every notification is an email (IR-3.1). In-app notifications are v1 at the earliest.
 
 ## 9.1 Clock Kiosk (IR-1.1)
 
@@ -35,6 +36,6 @@ Manager home: template picker, Generate draft, coverage %, unfilled slots in amb
 
 ## 9.4 User Admin (IR-1.9)
 
-Create, disable, link and reset accounts, and set weekly hour caps (FR-1.5 – FR-1.8, FR-5.2).
+Create, disable, link and reset accounts; add, edit and deactivate worker records; set weekly hour caps (FR-1.5 – FR-1.10, FR-5.2).
 
 ![User Admin](./mockups/9.4-user-admin.png)

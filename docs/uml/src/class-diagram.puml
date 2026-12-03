@@ -25,6 +25,8 @@ skinparam ranksep 55
 ' ===== New: boundary and control classes for clock-in / clock-out =====
 class ClockKioskUI <<boundary>> {
   +tapBadge(badgeID)
+  -isRepeatTap(badgeID)
+  +showLastMessage()
   +showWelcome(firstName, minutesLate)
   +showClockOut(firstName, duration)
   +showError(message)
@@ -34,6 +36,7 @@ class ClockController <<control>> {
   +handleBadgeTap(badgeID, stationID)
   -clockIn(worker, stationID)
   -clockOut(worker, openShift)
+  -autoClose(openShift)
   -computeMinutesLate()
 }
 
@@ -47,13 +50,12 @@ class Employee {
   -username
   -passwordHash
   -role
+  -isActive
   +setUsername()
   +setPassword()
   +getUsername()
-  +getPassword()
-  +login()
-  +logout()
-  +verifyLoginInfo()
+  +verifyPassword(password)
+  +disable()
 }
 
 class Worker {
@@ -65,8 +67,10 @@ class Worker {
   -wHrsCap
   +setFirstName()
   +setLastName()
-  +setID()
+  +setBadgeID()
+  +setEmail()
   +setWeekHrs()
+  +setActive(isActive)
   +{static} findActiveByBadge(badgeID)
 }
 
@@ -75,8 +79,7 @@ class Availability {
   -startTime
   -endTime
   -preference
-  +setAvailability()
-  +sendAvailability()
+  +setWindow(weekDay, start, end, preference)
 }
 
 class "Time-off Request" as TimeOffRequest {
@@ -84,80 +87,82 @@ class "Time-off Request" as TimeOffRequest {
   -endDate
   -reason
   -state
-  +sendRequest()
-  +cancelRequest()
-  +requestState()
-  +setDates()
+  +submit()
+  +cancel()
+  +approve()
+  +deny()
 }
 
 class Station {
   -name
   -zone
   -code
-  +checkID()
-  +showDuration()
+  +{static} findByID(stationID)
 }
 
 class Shift {
   -clockIn
   -clockOut
   -closeReason
-  -flag
+  -flags
   +Shift(workerID, stationID, clockIn, scheduledShiftID)
   +isOpen()
   +printReason()
   +setClockInTime()
   +setClockOutTime()
   +{static} findOpenShift(workerID)
-  +close(time)
-  +setFlag(status)
+  +close(time, reason)
+  +addFlag(flag)
 }
 
 class ScheduledShift {
-  -startDate
-  -endDate
+  -start
+  -end
   -state
-  +scheduleState()
-  +viewSchedule()
-  +viewList()
-  +setDates()
+  +assign(workerID)
+  +unassign()
+  +markMissed()
+  +setTimes()
   +{static} findMatching(workerID, stationID, time)
   +getTimes()
 }
 
 class TimeSheet {
-  -perShift
-  -state
-  -duration
-  -flags
-  +viewTimeSheet()
-  +printTimeSheet()
+  -worker
+  -fromDate
+  -toDate
+  +getShifts()
+  +totalHours()
+  +toCSV()
 }
 
 class LiveRoster {
   -worker
   -station
   -elapsedTime
-  +printWorkerList()
-  +displayWorkerCount()
+  +getWorkers()
+  +getDailyCounts()
 }
 
 class SwapRequest {
   -createdAt
   -decidedAt
   -state
-  +requestSwap()
-  +verifyRequest()
-  +approveRequest()
+  +accept()
+  +decline()
+  +approve()
+  +deny()
+  +cancel()
+  +markStale()
 }
 
 class DemandTemplate {
   -name
   -effectiveFrom
   -effectiveTo
-  +createTemplate()
-  +editTemplate()
-  +printSlotList()
+  +addSlot(slot)
+  +removeSlot(slot)
+  +covers(weekStart)
 }
 
 class DemandSlot {
@@ -165,11 +170,10 @@ class DemandSlot {
   -startTime
   -endTime
   -headCount
-  +stateStation()
+  +setStation(stationID)
   +setWeekDay()
-  +setStartTime()
-  +setEndTime()
-  +stateHeadCount()
+  +setTimes(start, end)
+  +setHeadCount(n)
 }
 
 class ScheduleRun {
@@ -178,9 +182,9 @@ class ScheduleRun {
   -inputHash
   -unfilledCount
   -state
-  +createSchedule()
-  +printSchedule()
-  +workerState()
+  +generate()
+  +computeCoverage()
+  +publish()
 }
 
 ' ===== Clock-in / clock-out collaboration (matches sequence diagrams 7.1, 7.2) =====
@@ -191,17 +195,22 @@ ClockController ..> ScheduledShift : matches
 ClockController ..> LiveRosterUI : updates
 LiveRosterUI ..> LiveRoster : displays
 
-' ===== Associations (original) =====
-Employee "1" -- "1" Worker
+' ===== Associations (v4: checked against the data dictionary) =====
+Employee "0..1" -- "0..1" Worker : linked to
 Worker "1" -- "0..*" Availability
 Worker "1" -- "0..*" TimeOffRequest
 Station "1" -- "0..*" Shift
 Station "1" -- "0..*" DemandSlot
-DemandTemplate "1" *-- "0..*" DemandSlot
-DemandTemplate "1" o-- "1" ScheduleRun
+DemandTemplate "1" *-- "1..*" DemandSlot
+ScheduleRun "0..*" --> "1" DemandTemplate : generated from
+ScheduleRun "1" *-- "0..*" ScheduledShift : produces
+Station "1" -- "0..*" ScheduledShift
+Worker "0..1" -- "0..*" ScheduledShift : assigned to
+Employee "0..1" -- "0..*" TimeOffRequest : decides
 
 ' ===== Fix 5: SwapRequest connected (data dictionary) =====
-SwapRequest "0..*" -- "2" ScheduledShift : refers to
+SwapRequest "0..*" -- "1" ScheduledShift : offered
+SwapRequest "0..*" -- "1" ScheduledShift : wanted
 Worker "1" -- "0..*" SwapRequest : requester
 Worker "1" -- "0..*" SwapRequest : counterpart
 Employee "0..1" -- "0..*" SwapRequest : approves
