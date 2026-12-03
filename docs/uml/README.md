@@ -15,9 +15,11 @@ Each image is committed as SVG (sharp at any zoom) and PNG (for pasting into the
 
 ## Key design decisions the diagrams encode
 
-- **One badge tap toggles clock-in / clock-out.** The kiosk calls a single `ClockController.handleBadgeTap(badgeID, stationID)`; the controller decides in or out from whether the worker has an open shift (FR-2.1.2). There is no "Already clocked in" or "Not clocked in" message.
+- **One badge tap toggles clock-in / clock-out.** The kiosk calls a single `ClockController.handleBadgeTap(badgeID, stationID)`; the controller decides in or out from whether the worker has an open shift opened 16 hours ago or less (FR-2.1.2). An older open shift is auto-closed and the tap clocks the worker in. There is no "Already clocked in" or "Not clocked in" message.
+- **Repeat taps are ignored.** `ClockKioskUI` drops a second tap of the same badge within 60 s and shows the previous message (FR-2.1.7). A different badge can interrupt a message (kiosk dialog map choice point).
 - **In-screen actions are internal transitions.** In the web dialog map, actions that keep you on the same screen are listed inside the state (`event [guard] / action`). Log out and the 30-minute idle timeout leave the `Logged In` composite state from any screen.
 - **Planned vs. actual shifts are associated, not inherited.** `Shift` *realizes* 0..1 `ScheduledShift`; `TimeSheet` and `LiveRoster` aggregate `Shift`s.
+- **Accounts and worker records are separate (class diagram v4).** `Employee` 0..1 — 0..1 `Worker`. A `ScheduleRun` is generated from one `DemandTemplate` and produces its `ScheduledShift`s; an open shift is a `ScheduledShift` with no assigned `Worker`.
 
 ## Re-rendering
 

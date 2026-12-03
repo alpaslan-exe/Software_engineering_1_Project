@@ -23,7 +23,11 @@
 <line x1="1290" y1="672" x2="1174.0" y2="755.0" stroke="#333" stroke-width="1.2"/>
 <line x1="1290" y1="672" x2="1174.0" y2="835.0" stroke="#333" stroke-width="1.2"/>
 <line x1="1141.6" y1="850.5" x2="1345" y2="890" stroke="#333" stroke-width="1.2"/>
-<line x1="705" y1="1005" x2="705" y2="957" stroke="#333" stroke-width="1.2"/>
+<polyline points="569,730 697,730 697,911 1328,911 1346,893" fill="none" stroke="#333" stroke-width="1.2"/>
+<polyline points="569,660 703,660 703,907 1328,907 1346,893" fill="none" stroke="#333" stroke-width="1.2"/>
+<polyline points="898,168 709,168 709,903 1328,903 1346,893" fill="none" stroke="#333" stroke-width="1.2"/>
+<polyline points="898,228 715,228 715,899 1328,899 1346,893" fill="none" stroke="#333" stroke-width="1.2"/>
+<line x1="705" y1="1005" x2="705" y2="964" stroke="#333" stroke-width="1.2"/>
 <line x1="386.3" y1="188.0" x2="522.6" y2="231.6" stroke="#333" stroke-width="1.2" stroke-dasharray="6,5" marker-end="url(#open)"/>
 <line x1="486.5" y1="343.5" x2="558.5" y2="271.5" stroke="#333" stroke-width="1.2" stroke-dasharray="6,5" marker-end="url(#open)"/>
 <line x1="500.2" y1="122.9" x2="391.8" y2="152.9" stroke="#333" stroke-width="1.2" stroke-dasharray="6,5" marker-end="url(#open)"/>
@@ -92,8 +96,8 @@
 <ellipse cx="832" cy="665" rx="100" ry="27" fill="#F2F2F2" stroke="#333" stroke-width="1.2"/>
 <text x="832" y="661.5" font-family="Inter, DejaVu Sans, sans-serif" font-size="14" text-anchor="middle" fill="#111">UC-18 Adjust Schedule</text>
 <text x="832" y="678.5" font-family="Inter, DejaVu Sans, sans-serif" font-size="14" text-anchor="middle" fill="#111">Draft</text>
-<ellipse cx="705" cy="935" rx="82" ry="22" fill="#F2F2F2" stroke="#333" stroke-width="1.2"/>
-<text x="705" y="940.0" font-family="Inter, DejaVu Sans, sans-serif" font-size="14" text-anchor="middle" fill="#111">UC-01 Log In</text>
+<ellipse cx="705" cy="942" rx="82" ry="22" fill="#F2F2F2" stroke="#333" stroke-width="1.2"/>
+<text x="705" y="947.0" font-family="Inter, DejaVu Sans, sans-serif" font-size="14" text-anchor="middle" fill="#111">UC-01 Log In</text>
 <circle cx="95" cy="660" r="9" fill="#F2F2F2" stroke="#333" stroke-width="1.3"/><path d="M95,669 L95,694 M80,679 L110,679 M95,694 L83,716 M95,694 L107,716" stroke="#333" stroke-width="1.3" fill="none"/><text x="95" y="736" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" fill="#111">Worker</text>
 <circle cx="1310" cy="185" r="9" fill="#F2F2F2" stroke="#333" stroke-width="1.3"/><path d="M1310,194 L1310,219 M1295,204 L1325,204 M1310,219 L1298,241 M1310,219 L1322,241" stroke="#333" stroke-width="1.3" fill="none"/><text x="1310" y="261" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" fill="#111">Supervisor</text>
 <circle cx="1310" cy="650" r="9" fill="#F2F2F2" stroke="#333" stroke-width="1.3"/><path d="M1310,659 L1310,684 M1295,669 L1325,669 M1310,684 L1298,706 M1310,684 L1322,706" stroke="#333" stroke-width="1.3" fill="none"/><text x="1310" y="726" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" fill="#111">Manager</text>

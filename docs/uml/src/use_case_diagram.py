@@ -91,7 +91,7 @@ for k, (i, lab) in enumerate([("EDT", "UC-16 Edit Demand\nTemplate"), ("GWS", "U
                                ("MUA", "UC-22 Manage User\nAccounts"), ("PS", "UC-19 Publish Schedule")]):
     uc(i, 1062, 515 + k * 80, lab, rx=112)
 uc("ASD", 832, 665, "UC-18 Adjust Schedule\nDraft", rx=100)
-uc("LI", 705, 935, "UC-01 Log In", rx=82)
+uc("LI", 705, 942, "UC-01 Log In", rx=82)
 
 # actors
 actor("Worker", 95, 690, "Worker")
@@ -109,8 +109,15 @@ for u in ["VLR", "VT", "ET", "EDT", "GWS", "SHC", "MUA", "PS"]:
 # Publish -> Email System
 ex, ey = edge_pt("PS", 1345, 890)
 lines.append(f'<line x1="{ex:.1f}" y1="{ey:.1f}" x2="1345" y2="890" stroke="#333" stroke-width="1.2"/>')
+# Email System -- UC-08, UC-09, UC-10, UC-12: lanes down the gap between the groups,
+# then along the bottom to the Email System actor (nested so no lane crosses another)
+for u, lane_x, lane_y, side in [("RSR", 697, 911, 1), ("RSS", 703, 907, 1), ("ASR", 709, 903, -1), ("DTOR", 715, 899, -1)]:
+    cx, cy, rx, ry = UC[u]
+    sx = cx + rx if side == 1 else cx - rx
+    lines.append(f'<polyline points="{sx},{cy} {lane_x},{cy} {lane_x},{lane_y} 1328,{lane_y} 1346,893" '
+                 f'fill="none" stroke="#333" stroke-width="1.2"/>')
 # Employee -- Log In
-lines.append('<line x1="705" y1="1005" x2="705" y2="957" stroke="#333" stroke-width="1.2"/>')
+lines.append('<line x1="705" y1="1005" x2="705" y2="964" stroke="#333" stroke-width="1.2"/>')
 
 dep("CI", "VB", "include", 0, -4)
 dep("CO", "VB", "include", 32, 6)
