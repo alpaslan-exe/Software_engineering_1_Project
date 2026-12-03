@@ -24,6 +24,8 @@ state "Web Application" as WebApp {
   state "Logged In" as LoggedIn {
 
     state "Worker Home" as WorkerHome
+    WorkerHome : do / display(today, week hours, next 14 days, requests) [linked]
+    WorkerHome : do / show "account not linked" message [not linked]
 
     state "My Schedule" as MySchedule
     MySchedule : do / display(next 14 days)
@@ -36,46 +38,56 @@ state "Web Application" as WebApp {
     OpenShifts : claim [over hour cap] / show hour cap
 
     state "Swap Inbox" as SwapInbox
-    SwapInbox : accept / send to Supervisor Queue
-    SwapInbox : decline / notify requester
-    SwapInbox : cancel [not yet approved] / cancel request, notify
-    SwapInbox : shift changed / mark stale, notify both
+    SwapInbox : accept / send to Supervisor Queue, email requester
+    SwapInbox : decline / email requester
+    SwapInbox : cancel [not yet approved] / cancel request, email
+    SwapInbox : shift changed / mark stale, email both
 
     state "Time Off" as TimeOff
     TimeOff : submit [end >= start] / save pending request
     TimeOff : submit [end < start] / show date error
+    TimeOff : cancel(request) [pending] / mark canceled
 
     state "Availability" as Availability
-    Availability : save(windows) / store availability
+    Availability : save(windows) [end > start] / store availability
+    Availability : save(windows) [end <= start] / show time error
 
     state "Supervisor Queue" as SupQueue
-    SupQueue : approve swap [both within cap]\n/ reassign both shifts, notify both
-    SupQueue : approve swap [over cap] / deny, notify both
-    SupQueue : deny swap / notify both
-    SupQueue : approve or deny time-off\n/ update request, notify worker
+    SupQueue : approve swap [within cap and no overlap]\n/ reassign both shifts, email both
+    SupQueue : approve swap [over cap or overlap] / deny, email both
+    SupQueue : deny swap / email both
+    SupQueue : approve time-off / update request,\nopen overlapping shifts, email worker
+    SupQueue : deny time-off / update request, email worker
 
     state "Schedule Builder" as Builder
     Builder : save template [slots valid] / store template
-    Builder : save template [end <= start] / show slot error
-    Builder : generate(template, week) [inputs complete]\n/ show draft, coverage, unfilled slots
+    Builder : save template [end <= start or head-count < 1]\n/ show slot error
+    Builder : generate(template, week) [inputs complete and week valid]\n/ replace draft, show coverage, unfilled slots
     Builder : generate(template, week) [missing inputs]\n/ list missing inputs
+    Builder : generate(template, week) [not a Monday, outside template\ndates, or week already published] / show week error
     Builder : drag shift(worker) / reassign, recompute coverage
-    Builder : publish / lock run, email workers
+    Builder : publish [confirmed] / lock run,\nopen unfilled slots, email workers
+    Builder : publish [canceled] / keep draft
 
     state "Live Roster" as Roster
     Roster : do / update(on clock event)
-    Roster : force clock-out(shift, reason) [role = Supervisor]\n/ close shift with reason
+    Roster : force clock-out(shift, reason)\n[role = Supervisor and confirmed] / close shift with reason
 
     state "Timesheets" as Timesheets
     Timesheets : view(worker, dates) / show shifts and flags
     Timesheets : export CSV(dates, workers) [role = Manager]\n/ download CSV
 
     state "User Admin" as UserAdmin
-    UserAdmin : create(username, password, role) / add account
+    UserAdmin : create(username, password, role) [username free] / add account
+    UserAdmin : create(username, password, role) [username taken] / show error
+    UserAdmin : add or edit worker(name, email, badge, cap)\n[badge free] / save worker record
+    UserAdmin : add or edit worker [badge taken] / show error
+    UserAdmin : set active(worker, yes / no) / save, badge accepted only if active
     UserAdmin : disable(account) / block log-in
     UserAdmin : link(account, worker) / save link
     UserAdmin : reset password (v1) / set new password
-    UserAdmin : set hour cap(worker, hours) / save cap
+    UserAdmin : set hour cap(worker, hours) [hours > 0] / save cap
+    UserAdmin : set hour cap(worker, hours) [hours <= 0] / show error
 
     WorkerHome --> MySchedule : select My Schedule
     MySchedule --> WorkerHome : back
@@ -83,7 +95,7 @@ state "Web Application" as WebApp {
     OpenShifts --> WorkerHome : back
     WorkerHome --> SwapInbox : select Swap Inbox
     SwapInbox --> WorkerHome : back
-    MySchedule --> SwapInbox : request swap(offered, wanted) [valid]\n/ notify counterpart
+    MySchedule --> SwapInbox : request swap(offered, wanted) [valid]\n/ email counterpart
     WorkerHome --> TimeOff : select Time Off
     TimeOff --> WorkerHome : back
     WorkerHome --> Availability : select Availability

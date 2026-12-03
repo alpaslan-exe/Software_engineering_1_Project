@@ -45,7 +45,7 @@ Constraint C2 (REQUIREMENTS §1.4): Rust for the server, PostgreSQL 16 for stora
                                                              │ SQL
                                                              │
 ┌──────────────────┐                               ┌─────────▼──────────┐
-│  Simulator       │ ─── POST /sim/clock events ─► │   PostgreSQL 16    │
+│  Simulator       │ ─── POST /sim/tick ─────────► │   PostgreSQL 16    │
 │  (demo only)     │                               │  (shiftdeck)       │
 └──────────────────┘                               └────────────────────┘
 ```
@@ -101,15 +101,16 @@ All diagrams, with sources and re-render instructions: [`docs/uml/`](./docs/uml)
 
 | Table | Purpose |
 |---|---|
-| `users` | account record; `role` ∈ {manager, supervisor, worker} |
-| `workers` | HR-side worker row (name, email, badge ID, active, weekly hour cap); FK → `users` for ones that log in |
-| `stations` | physical location / department / station the worker is punching into |
+| `users` | account record; `role` ∈ {manager, supervisor, worker}; `active` |
+| `workers` | worker record created by a manager (name, email, badge ID, active, weekly hour cap); optional unique FK → `users` (0..1 to 0..1) |
+| `stations` | physical location the worker is punching into; loaded at setup (A4) |
+| `kiosks` | one row per kiosk: station + hashed kiosk key (NFR-4.5) |
 | `shifts` | **actual** clock-in/clock-out rows (one per punch pair) |
 | `demand_templates` + `demand_slots` | manager-authored demand (station × day-of-week × hour → head-count) |
 | `availability` | worker's declared preferred / available / unavailable windows |
 | `time_off_requests` | PTO rows with approval chain |
 | `schedule_runs` | one row per generation; inputs hash + coverage metrics |
-| `scheduled_shifts` | **planned** shifts (`scheduled`/`open`/`superseded`/`canceled`/`completed`) |
+| `scheduled_shifts` | **planned** shifts (`scheduled`/`open`/`missed`/`superseded`/`canceled`/`completed`); `worker_id` null = open shift |
 | `swap_requests` | two-slot trade proposals with counterpart + supervisor approval |
 
 > **Planned vs. actual.** `scheduled_shifts` is the schedule a manager publishes; `shifts` is what actually happened on the floor. Clock-in resolves a worker to a `scheduled_shift` when one exists for that window, which is how late / early / missed can be flagged.
@@ -122,10 +123,10 @@ All diagrams, with sources and re-render instructions: [`docs/uml/`](./docs/uml)
 | `POST` | `/auth/logout` | |
 | `GET`  | `/me` | current user + role |
 | `GET`  | `/workers` / `/workers/:id` | roster |
-| `POST` | `/kiosk/badge-tap` | body: `{ badgeId, stationId }`. One endpoint for both directions (FR-2.1.2): clocks the worker **out** if they have an open shift, **in** otherwise. Returns `{ action: "clock_in" \| "clock_out", firstName, minutesLate?, duration? }`; unknown badge → `404` with `"Unknown badge"`. Implemented by `ClockController.handleBadgeTap()`. |
+| `POST` | `/kiosk/badge-tap` | body: `{ badgeId, stationId }`, plus the kiosk key in a header (NFR-4.5). One endpoint for both directions (FR-2.1.2): clocks the worker **out** if they have an open shift opened 16 h ago or less, **in** otherwise (an older open shift is auto-closed first). Returns `{ action: "clock_in" \| "clock_out", firstName, minutesLate?, duration? }`; unknown badge → `404` with `"Unknown badge"`. Implemented by `ClockController.handleBadgeTap()`. |
 | `POST` | `/shifts/:id/force-close` | supervisor only; body: `{ reason }` (FR-2.3) |
 | `GET`  | `/shifts?from&to&workerId=` | timesheet query |
-| `GET`  | `/me/schedule?weekStart=` | worker's own schedule for the week |
+| `GET`  | `/me/schedule` | worker's own shifts for the next 14 days |
 | `GET`  | `/schedule/open-shifts` | open-shift marketplace |
 | `POST` | `/schedule/open-shifts/:id/claim` | worker claims an open slot |
 | `POST` | `/swaps` | open a swap request |
@@ -143,9 +144,8 @@ All diagrams, with sources and re-render instructions: [`docs/uml/`](./docs/uml)
 | Room | Payload | Consumers |
 |---|---|---|
 | `floor:global` | roster-change banners | all |
-| `station:<id>` | per-station roster + clock events | station view |
 | `schedule` | schedule run published, open-shift claimed, slot superseded | schedule editor |
-| `user:<id>` | swap incoming / approved / denied, time-off decision | logged-in worker |
+| `user:<id>` | refresh Swap Inbox / Time Off status (the notification itself is an email, IR-3.1) | logged-in worker |
 | `role:supervisor` | swaps + time-off requests pending supervisor approval | supervisor queue |
 
 ## 8. Running Locally
