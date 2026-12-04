@@ -1,8 +1,8 @@
-﻿/** @author Yaseen (P3) */
+/** @author Yaseen (P3) */
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// Architecture doc Â§2: proxy /api (and the WebSocket at /api/ws) to the API on port 3000.
+// Architecture doc §2: proxy /api (and the WebSocket at /api/ws) to the API on port 3000.
 // In docker compose set VITE_API_TARGET=http://api:3000
 const target = process.env.VITE_API_TARGET || 'http://localhost:3000';
 
