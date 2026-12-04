@@ -102,7 +102,9 @@ Code is organized by the stereotypes of the design class model (entity / boundar
 │   ├── TRACEABILITY.md
 │   ├── testing/                # Step 3 test cases and results
 │   └── uml/                    # src/ (diagram sources) + img/ (SVG, PNG)
-├── docker-compose.yml          # (added in the project setup PR)
+├── .github/                    # CI workflow (rust + web jobs) and PR template
+├── docker-compose.yml          # db, api, web, Mailpit (NFR-5.1)
+├── LICENSE
 └── README.md
 ```
 
@@ -128,27 +130,41 @@ Code is organized by the stereotypes of the design class model (entity / boundar
 
 Every path below is served under the **`/api`** prefix (for example `POST /api/kiosk/badge-tap`). The full contract for every MVP endpoint, with request and response bodies, error codes and the shared error format, is in [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) §4–§5. That file wins if the two ever disagree.
 
-| Method | Path | Notes |
-|---|---|---|
-| `POST` | `/auth/login` | session cookie |
-| `POST` | `/auth/logout` | |
-| `GET`  | `/me` | current user + role |
-| `GET`  | `/workers` / `/workers/:id` | roster |
-| `POST` | `/kiosk/badge-tap` | body: `{ badgeId, stationId }`, plus the kiosk key in a header (NFR-4.5). One endpoint for both directions (FR-2.1.2): clocks the worker **out** if they have an open shift opened 16 h ago or less, **in** otherwise (an older open shift is auto-closed first). Returns `{ action: "clock_in" \| "clock_out", firstName, minutesLate?, duration? }`; unknown badge → `404` with `"Unknown badge"`. Implemented by `ClockController.handleBadgeTap()`. |
-| `POST` | `/shifts/:id/force-close` | supervisor only; body: `{ reason }` (FR-2.3) |
-| `GET`  | `/shifts?from&to&workerId=` | timesheet query |
-| `GET`  | `/me/schedule` | worker's own shifts for the next 14 days |
-| `GET`  | `/schedule/open-shifts` | open-shift marketplace |
-| `POST` | `/schedule/open-shifts/:id/claim` | worker claims an open slot |
-| `POST` | `/swaps` | open a swap request |
-| `PATCH`| `/swaps/:id` | counterpart decision / supervisor approval / cancel |
-| `GET`  | `/availability` / `POST` `/availability` | worker availability intake |
-| `POST` | `/time-off` / `PATCH` `/time-off/:id` | request + approval |
-| `POST` | `/demand-templates` | manager builds a demand template |
-| `POST` | `/schedule/runs` | kick off a generation (body: `templateId`, `weekStart`) |
-| `GET`  | `/schedule/runs/:id` | preview coverage + unfilled list |
-| `POST` | `/schedule/runs/:id/publish` | lock + notify |
-| `POST` | `/sim/tick` | **dev-only** simulator trigger |
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| `POST` | `/auth/login` | public | `{username, password}`; sets the `sd_session` cookie (FR-1.1) |
+| `POST` | `/auth/logout` | any | ends the session (FR-1.2) |
+| `GET` | `/me` | any | current user, role and linked worker (FR-1.3, FR-1.12) |
+| `GET` `POST` | `/accounts` | M | list / create accounts (FR-1.5) |
+| `PATCH` | `/accounts/:id` | M | `{active?, workerId?}`: disable, enable, link, unlink (FR-1.6, FR-1.7) |
+| `GET` `POST` | `/workers` | S, M / M | list (`?active=`) / create worker records (FR-1.9) |
+| `PATCH` | `/workers/:id` | M | edit, active/inactive, weekly hour cap (FR-1.9, FR-1.10, FR-5.2) |
+| `GET` | `/kiosk/me` | kiosk key | the kiosk's station (NFR-4.5) |
+| `POST` | `/kiosk/badge-tap` | kiosk key | body `{badgeId, stationId}`, kiosk key in the `X-Kiosk-Key` header (NFR-4.5). One endpoint for both directions (FR-2.1.2): clocks the worker **out** if they have an open shift opened 16 h ago or less, **in** otherwise (an older open shift is auto-closed first). Returns `{action: "clock_in" \| "clock_out", firstName, minutesLate, durationMinutes, shiftId}`; unknown badge → `404` "Unknown badge". Implemented by `ClockController.handleBadgeTap()`. |
+| `GET` | `/roster` | S, M | workers on the floor + daily counts (FR-6.1, FR-6.2) |
+| `POST` | `/shifts/:id/force-close` | S | `{reason}` (FR-2.3) |
+| `GET` | `/timesheets?workerId&from&to` | S, M | one worker's timesheet (FR-6.3) |
+| `GET` | `/timesheets/export.csv?from&to&workerIds` | M | CSV export (FR-6.4, IR-3.2) |
+| `GET` | `/ws` | any | WebSocket for the realtime rooms below (NFR-2.2) |
+| `GET` | `/stations` | any | stations loaded at setup (A4) |
+| `GET` `POST` | `/demand-templates` | M | list / create demand templates (FR-5.1) |
+| `GET` `PUT` | `/demand-templates/:id` | M | read / replace a template and its slots (FR-5.1) |
+| `POST` `GET` | `/schedule/runs` | M | generate a draft (`{templateId, weekStart}`) / list runs (FR-5.3) |
+| `GET` | `/schedule/runs/:id` | M | draft view: coverage, unfilled slots, shifts (FR-5.3.3) |
+| `PATCH` | `/schedule/runs/:runId/shifts/:shiftId` | M | drag-to-reassign `{workerId}` (FR-5.4) |
+| `POST` | `/schedule/runs/:id/publish` | M | lock + email workers (FR-5.5) |
+| `GET` | `/me/home`, `/me/schedule` | W | Worker Home and the next 14 days (IR-1.13, FR-3.1) |
+| `GET` | `/schedule/open-shifts` | W | open shifts in published runs (FR-3.2) |
+| `POST` | `/schedule/open-shifts/:id/claim` | W | claim, with overlap and hour-cap checks (FR-3.3) |
+| `GET` `PUT` | `/me/availability` | W | weekly availability windows (FR-3.6) |
+| `GET` | `/swaps/candidates?offeredShiftId` | W | coworkers' shifts that can be swapped for (FR-4.1) |
+| `GET` `POST` | `/swaps` | W, S / W | swap inbox or supervisor queue / request a swap (FR-4.1) |
+| `PATCH` | `/swaps/:id` | W, S | `{action}`: accept, decline, cancel, approve, deny (FR-4.2 to FR-4.4) |
+| `GET` `POST` | `/time-off` | W, S / W | own requests or `?state=pending` queue / submit a request (FR-3.4) |
+| `PATCH` | `/time-off/:id` | W, S | `{action}`: cancel (W), approve or deny (S) (FR-3.5, FR-3.8) |
+| `POST` | `/sim/tick` | dev only | simulator trigger; 404 unless `SIM_ENABLED=true` outside production (C3) |
+
+W = Worker (linked to a worker record), S = Supervisor, M = Manager.
 
 ### Realtime channels
 
@@ -242,8 +258,8 @@ CIS 375, Fall 2026 — University of Michigan–Dearborn.
 | Member | GitHub | Step 3 implementation part |
 |---|---|---|
 | Daniel Skliarov | [@Kcrill](https://github.com/Kcrill) | P1 Clock & Roster (kiosk, badge tap, live roster, timesheets) |
-| Jimmie Turner | | P2 Scheduling (demand templates, generator, Schedule Builder, publish) |
-| Yaseen | | P3 Worker self-service & swaps (Worker Home, My Schedule, Open Shifts, Availability, swaps) |
+| Jimmie Turner | [@hT00400](https://github.com/hT00400) | P2 Scheduling (demand templates, generator, Schedule Builder, publish) |
+| Yaseen Nasser | [@YaseenNasser](https://github.com/YaseenNasser) | P3 Worker self-service & swaps (Worker Home, My Schedule, Open Shifts, Availability, swaps) |
 | Alpaslan Arslan | [@alpaslan-exe](https://github.com/alpaslan-exe) | P4 Accounts, platform & time off (auth, User Admin, time off, Docker, CI) |
 
 ## 11. License

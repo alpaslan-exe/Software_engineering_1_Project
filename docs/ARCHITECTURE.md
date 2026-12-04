@@ -524,7 +524,7 @@ The foundation is merged by **Friday 12:00**, every Tier A feature by **Saturday
 
 Times are targets in Detroit time. Exit criteria for each milestone:
 
-1. **Tonight, Thu Dec 3:** everyone reads this doc and says OK in the group chat by 22:00. Alp protects `main`, gives Yaseen push access, closes PR #4 and starts `chore/p4-skeleton`. Daniel opens `docs/architecture-plan` (this plan as `docs/ARCHITECTURE.md`, README §2 stack, §5 layout, §7 `/api` prefix, TRACEABILITY Author + Status columns).
+1. **Tonight, Thu Dec 3:** everyone reads this doc and says OK in the group chat by 22:00. Alp protects `main`, gives Yaseen push access and starts `chore/p4-skeleton`. Daniel opens `docs/architecture-plan` (this plan as `docs/ARCHITECTURE.md`, README §2 stack, §5 layout, §7 `/api` prefix, TRACEABILITY Author + Status columns).
 2. **M0 Foundation merged, Fri 12:00:** `docker compose up` starts db, api, web and Mailpit, and CI is green (P4). `0001_init.sql` + seed run (P2). The web skeleton shows all 14 stub routes behind login (P3). Hub + `useRoom` work (P1). Every stub in section 8 is merged.
 3. **M1 Auth, email, hub live, Fri 18:00:** real login/logout/`/me` with the 30-min timeout, `EmailNotifier` delivering to Mailpit, and each part's first real endpoint merged.
 4. **M2 Demo path on main, Sat 18:00:** all Tier A merged. The full demo script (section 11) runs on a fresh `docker compose up` + seed. 30-minute team dry run on a call.
@@ -543,7 +543,7 @@ Everything reaches `main` through a pull request with one teammate's approval an
 5. **Review within 2 hours** while the team is awake. Any teammate may approve. A cross-part interface change (section 8) or an API contract change (section 5) needs the caller's approval.
 6. **Stay in your lane:** edit only your part's files plus additive lines in shared files (section 8). Need a change in someone else's file? Ask them, or open the PR and request their review.
 7. **Each author commits their own work.** That is how GitHub, the TRACEABILITY Author column and the report's author list stay consistent (Step 3 brief 3.4.2).
-8. **Housekeeping:** close ImgBot PR #4 without merging. Alp gives Yaseen push access tonight.
+8. **Housekeeping:** no bot or AI-generated commits on `main`; image optimizers and similar apps stay uninstalled. Alp gives Yaseen push access tonight.
 
 ## 11. Step 3 deliverables, tests, authors and demo
 
