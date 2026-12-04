@@ -26,23 +26,23 @@ Step 3 of the project (3.4.1) asks us to trace every requirement to its design, 
 | FR-1.10 | MVP | UC-22, F 5.3 | AccountController → Worker.setActive() | IR-1.9 | `apps/api/src/control/account_controller.rs`, `apps/api/src/entity/worker.rs`, `apps/api/src/boundary/http/workers.rs`, `apps/web/src/pages/UserAdmin.jsx` | `p4_accounts.rs`: manager_adds_and_edits_worker_records; `UserAdmin.test.jsx` | Alpaslan Arslan | Implemented |
 | FR-1.11 | v1 | UC-01, F 5.8 | AuthController | — |  |  | Alpaslan Arslan | Designed only (v1) |
 | FR-1.12 | MVP | UC-01, F 2.9 | AuthController | IR-1.13 | `apps/api/src/boundary/http/extract.rs`, `apps/api/src/control/auth_controller.rs`, `apps/web/src/pages/WorkerHome.jsx`, `apps/api/src/control/shift_claim_controller.rs` | `p4_auth.rs`: unlinked_account_has_null_worker ; web: the NOT_LINKED message is shown by WorkerHome.jsx (no test yet) | Yaseen (screen), Alpaslan Arslan (API) | Implemented (API); screen Planned — Tier A |
-| FR-2.1 | MVP | UC-02, F 1.1 | ClockController.handleBadgeTap() | IR-1.1 |  |  | Daniel Skliarov | Planned — Tier A |
-| FR-2.1.1 | MVP | UC-04, F 1.1 | ClockController.handleBadgeTap() → Worker.findActiveByBadge() | IR-1.1 |  |  | Daniel Skliarov | Planned — Tier A |
-| FR-2.1.2 | MVP | UC-02, UC-03, F 1.1, F 1.2, F 1.3 | ClockController.handleBadgeTap() → Shift.findOpenShift() | IR-1.1 |  |  | Daniel Skliarov | Planned — Tier A |
-| FR-2.1.3 | MVP | UC-02, F 1.1 | ClockController.clockIn() → new Shift(...) | IR-1.1 |  |  | Daniel Skliarov | Planned — Tier A |
-| FR-2.1.4 | MVP | UC-02, F 1.5 | ClockController.clockIn() → ScheduledShift.findMatching() | IR-1.1 |  |  | Daniel Skliarov | Planned — Tier A |
-| FR-2.1.5 | MVP | UC-05, F 1.5 | ClockController.clockIn() | IR-1.1 |  |  | Daniel Skliarov | Planned — Tier A |
-| FR-2.1.6 | MVP | UC-02, F 1.5 | ClockController.computeMinutesLate(), ClockKioskUI.showWelcome() | IR-1.1 |  |  | Daniel Skliarov | Planned — Tier A |
-| FR-2.1.7 | MVP | UC-02, UC-03, F 1.12 | ClockKioskUI.isRepeatTap(), showLastMessage() | IR-1.1 |  |  | Daniel Skliarov | Planned — Tier A |
-| FR-2.1.8 | MVP | UC-02, UC-03, F 1.12 | ClockKioskUI.tapBadge() | IR-1.1 |  |  | Daniel Skliarov | Planned — Tier A |
-| FR-2.2 | MVP | UC-03, F 1.2 | ClockController.handleBadgeTap() | IR-1.1 |  |  | Daniel Skliarov | Planned — Tier A |
-| FR-2.2.1 | MVP | UC-03, F 1.2 | ClockController.clockOut() → Shift.close() | IR-1.1 |  |  | Daniel Skliarov | Planned — Tier A |
-| FR-2.2.2 | MVP | UC-03, F 1.2 | ClockKioskUI.showClockOut() | IR-1.1 |  |  | Daniel Skliarov | Planned — Tier A |
+| FR-2.1 | MVP | UC-02, F 1.1 | ClockController.handleBadgeTap() | IR-1.1 | `apps/api/src/control/clock_controller.rs`, `apps/api/src/boundary/http/kiosk.rs`, `apps/web/src/pages/ClockKiosk.jsx` | `p1_clock_blackbox.rs`: BB-01, endpoint_with_valid_key_clocks_in; `p1_clock_basis_path.rs`: BP-C-03; `ClockKiosk.test.jsx` | Daniel Skliarov | Implemented |
+| FR-2.1.1 | MVP | UC-04, F 1.1 | ClockController.handleBadgeTap() → Worker.findActiveByBadge() | IR-1.1 | `apps/api/src/control/clock_controller.rs`, `apps/api/src/entity/worker.rs` (find_active_by_badge_for_update), `apps/web/src/lib/kiosk.js` | `p1_clock_blackbox.rs`: BB-05, BB-06; `p1_clock_basis_path.rs`: BP-C-02; `ClockKiosk.test.jsx`, `kiosk.test.js` | Daniel Skliarov | Implemented |
+| FR-2.1.2 | MVP | UC-02, UC-03, F 1.1, F 1.2, F 1.3 | ClockController.handleBadgeTap() → Shift.findOpenShift() | IR-1.1 | `apps/api/src/control/clock_controller.rs`, `apps/api/src/entity/shift.rs` (find_open_for_update) | `p1_clock_blackbox.rs`: BB-01, BB-13; `p1_clock_basis_path.rs`: BP-C-03, BP-C-04 | Daniel Skliarov | Implemented |
+| FR-2.1.3 | MVP | UC-02, F 1.1 | ClockController.clockIn() → new Shift(...) | IR-1.1 | `apps/api/src/control/clock_controller.rs`, `apps/api/src/entity/shift.rs` (insert_clock_in) | `p1_clock_blackbox.rs`: BB-01 | Daniel Skliarov | Implemented |
+| FR-2.1.4 | MVP | UC-02, F 1.5 | ClockController.clockIn() → ScheduledShift.findMatching() | IR-1.1 | `apps/api/src/control/clock_controller.rs`, `apps/api/src/entity/shift.rs` (ScheduledSlot::find_match_for_update) | `p1_clock_blackbox.rs`: BB-07, BB-08, BB-11, BB-12, BB-17 | Daniel Skliarov | Implemented |
+| FR-2.1.5 | MVP | UC-05, F 1.5 | ClockController.clockIn() | IR-1.1 | `apps/api/src/control/clock_controller.rs`, `apps/api/src/entity/shift.rs` | `p1_clock_blackbox.rs`: BB-01, BB-07, BB-12 | Daniel Skliarov | Implemented |
+| FR-2.1.6 | MVP | UC-02, F 1.5 | ClockController.computeMinutesLate(), ClockKioskUI.showWelcome() | IR-1.1 | `apps/api/src/control/clock_controller.rs` (minutes_late), `apps/web/src/lib/kiosk.js` (messageFor) | `p1_clock_blackbox.rs`: BB-09, BB-10, BB-11; unit `clock_controller::minutes_late_shown_from_one_minute`; `kiosk.test.js`, `ClockKiosk.test.jsx` | Daniel Skliarov | Implemented |
+| FR-2.1.7 | MVP | UC-02, UC-03, F 1.12 | ClockKioskUI.isRepeatTap(), showLastMessage() | IR-1.1 | `apps/web/src/lib/kiosk.js` (isRepeatTap), `apps/web/src/pages/ClockKiosk.jsx` | `kiosk.test.js`: isRepeatTap; `ClockKiosk.test.jsx`: repeat tap | Daniel Skliarov | Implemented |
+| FR-2.1.8 | MVP | UC-02, UC-03, F 1.12 | ClockKioskUI.tapBadge() | IR-1.1 | `apps/web/src/pages/ClockKiosk.jsx` (tapBadge) | `kiosk.test.js`; `ClockKiosk.test.jsx`: a different badge interrupts | Daniel Skliarov | Implemented |
+| FR-2.2 | MVP | UC-03, F 1.2 | ClockController.handleBadgeTap() | IR-1.1 | `apps/api/src/control/clock_controller.rs`, `apps/api/src/boundary/http/kiosk.rs` | `p1_clock_blackbox.rs`: BB-13, BB-15, BB-16; `p1_clock_basis_path.rs`: BP-C-04 | Daniel Skliarov | Implemented |
+| FR-2.2.1 | MVP | UC-03, F 1.2 | ClockController.clockOut() → Shift.close() | IR-1.1 | `apps/api/src/control/clock_controller.rs` (clock_out), `apps/api/src/entity/shift.rs` (close) | `p1_clock_blackbox.rs`: BB-13, BB-15, BB-16 | Daniel Skliarov | Implemented |
+| FR-2.2.2 | MVP | UC-03, F 1.2 | ClockKioskUI.showClockOut() | IR-1.1 | `apps/web/src/lib/kiosk.js` (messageFor), `apps/web/src/pages/ClockKiosk.jsx` | `kiosk.test.js`; `ClockKiosk.test.jsx` | Daniel Skliarov | Implemented |
 | FR-2.2.3 | — | — | *Removed (covered by FR-2.1.2)* | — | — | — | — | — |
-| FR-2.3 | MVP | UC-15, F 1.4 | ClockController | IR-1.7 |  |  | Daniel Skliarov | Planned — Tier A |
-| FR-2.4 | MVP | UC-02, UC-03, F 1.5 | Shift.addFlag(), ScheduledShift.getTimes() | — |  |  | Daniel Skliarov | Planned — Tier A |
-| FR-2.4.1 | MVP | UC-14, F 1.5 | ScheduledShift.markMissed() | IR-1.7 |  |  | Daniel Skliarov | Planned — Tier B (count shown in Tier A) |
-| FR-2.5 | MVP | UC-02, F 1.6 | ClockController.autoClose() | — |  |  | Daniel Skliarov | Planned — Tier A on tap, Tier B nightly job |
+| FR-2.3 | MVP | UC-15, F 1.4 | ClockController | IR-1.7 | `apps/api/src/control/clock_controller.rs` (force_close), `apps/api/src/boundary/http/roster.rs`, `apps/web/src/pages/LiveRoster.jsx` | `p1_roster.rs`: supervisor_force_closes_an_open_shift_with_a_reason, force_close_needs_a_reason_and_a_supervisor; `LiveRoster.test.jsx` | Daniel Skliarov | Implemented |
+| FR-2.4 | MVP | UC-02, UC-03, F 1.5 | Shift.addFlag(), ScheduledShift.getTimes() | — | `apps/api/src/control/clock_controller.rs` (is_late, is_early) | `p1_clock_blackbox.rs`: BB-09, BB-10, BB-15, BB-16; unit `clock_controller::late_only_after_five_minutes`, `early_only_more_than_five_minutes_before_the_end` | Daniel Skliarov | Implemented |
+| FR-2.4.1 | MVP | UC-14, F 1.5 | ScheduledShift.markMissed() | IR-1.7 | `apps/api/src/entity/live_roster.rs` (missed-today count) | `p1_roster.rs`: roster_lists_who_is_on_the_floor_with_counts | Daniel Skliarov | Implemented (count on the roster); marking job Planned — Tier B |
+| FR-2.5 | MVP | UC-02, F 1.6 | ClockController.autoClose() | — | `apps/api/src/control/clock_controller.rs` (auto_close) | `p1_clock_blackbox.rs`: BB-13, BB-14; `p1_clock_basis_path.rs`: BP-C-05 | Daniel Skliarov | Implemented on tap; nightly job Planned — Tier B |
 | FR-2.6 | v1 | F 1.7 | ClockController | IR-1.7 |  |  | Daniel Skliarov | Designed only (v1) |
 | FR-2.7 | v1 | F 1.8 | ClockController | — |  |  | Daniel Skliarov | Designed only (v1) |
 | FR-3.1 | MVP | UC-06, F 2.1 | ShiftClaimController | IR-1.2 | `apps/api/src/control/shift_claim_controller.rs`, `apps/api/src/boundary/http/me.rs`, `apps/web/src/pages/MySchedule.jsx` | `p3_integration.rs`: p3_it_10_my_schedule_is_own_published_next_14_days | Yaseen | Planned — Tier A |
@@ -86,8 +86,8 @@ Step 3 of the project (3.4.1) asks us to trace every requirement to its design, 
 | FR-5.5.1 | MVP | UC-19, F 3.4 | ScheduleController | IR-1.6 |  |  | Jimmie Turner | Planned — Tier A |
 | FR-5.6 | v1 | UC-17, F 3.10 | ScheduleController | IR-1.6 |  |  | Jimmie Turner | Designed only (v1) |
 | FR-5.7 | v1 | UC-17, F 3.8 | ScheduleController | IR-1.6 |  |  | Jimmie Turner | Designed only (v1) |
-| FR-6.1 | MVP | UC-14, F 4.1 | RosterController | IR-1.7 |  |  | Daniel Skliarov | Planned — Tier A |
-| FR-6.2 | MVP | UC-14, F 4.2 | RosterController | IR-1.7 |  |  | Daniel Skliarov | Planned — Tier A |
+| FR-6.1 | MVP | UC-14, F 4.1 | RosterController | IR-1.7 | `apps/api/src/control/roster_controller.rs`, `apps/api/src/entity/live_roster.rs`, `apps/api/src/boundary/http/roster.rs`, `apps/web/src/pages/LiveRoster.jsx`, `apps/api/src/boundary/realtime.rs` | `p1_roster.rs`: roster_lists_who_is_on_the_floor_with_counts, roster_is_for_supervisors_and_managers_only; `LiveRoster.test.jsx` | Daniel Skliarov | Implemented |
+| FR-6.2 | MVP | UC-14, F 4.2 | RosterController | IR-1.7 | `apps/api/src/control/roster_controller.rs`, `apps/api/src/entity/live_roster.rs`, `apps/web/src/pages/LiveRoster.jsx` | `p1_roster.rs`: roster_lists_who_is_on_the_floor_with_counts; `LiveRoster.test.jsx` | Daniel Skliarov | Implemented |
 | FR-6.3 | MVP | UC-21, F 4.3 | TimesheetController | IR-1.8 |  |  | Daniel Skliarov | Planned — Tier B |
 | FR-6.4 | MVP | UC-20, F 4.4 | TimesheetController | IR-1.8 |  |  | Daniel Skliarov | Planned — Tier B |
 | FR-6.5 | v1 | F 4.5 | TimesheetController | IR-1.8 |  |  | Daniel Skliarov | Designed only (v1) |
