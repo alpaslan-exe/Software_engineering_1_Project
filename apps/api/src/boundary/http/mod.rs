@@ -39,6 +39,7 @@ pub fn router() -> Router<AppState> {
         .merge(workers::routes())
         .merge(time_off::routes())
         .merge(sim::routes())
+        .merge(crate::boundary::realtime::routes())
         .merge(kiosk::routes())
         .merge(roster::routes())
         .merge(timesheets::routes())
