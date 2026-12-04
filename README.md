@@ -22,18 +22,22 @@ The original pitch was broader (maintenance + machinery + live feeds); after rev
 
 ## 2. Stack
 
+Decided in the architecture phase (Dec 3, 2026). Full reasoning in [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) §1.
+
 | Layer | Tech |
 |---|---|
-| Backend | **Rust** (web framework chosen in the architecture phase) |
-| Frontend | **JavaScript** single-page app (framework chosen in the architecture phase) |
-| Realtime | WebSocket push from the API to open roster / queue screens (NFR-2.2) |
-| Database | **PostgreSQL 16** with versioned SQL migrations |
-| Auth | Session cookies, salted one-way password hashes (NFR-4.1), role-based (manager / supervisor / worker), 30-minute idle timeout (NFR-4.3) |
-| Email | SMTP; a local test mail server in Docker Compose for development (IR-3.1) |
-| Simulator | Dev-only tool that generates demo clock-in/out events (C3: disabled in production) |
-| Dev / CI | Docker Compose (NFR-5.1), GitHub Actions running lint + tests on every push (NFR-5.2) |
+| Backend | **Rust** — **Axum 0.7** on tokio; **SQLx 0.8** with runtime queries (`query_as`, no `query!` macros); argon2; chrono + chrono-tz |
+| Frontend | **JavaScript** — **React 18 + Vite**, React Router 6, plain CSS (mobile-first, 360 px) |
+| Realtime | Axum WebSocket at `/api/ws` + an in-process hub with four rooms (NFR-2.2) |
+| Database | **PostgreSQL 16** with versioned SQL migrations (`apps/api/migrations/`) |
+| Auth | Session cookie `sd_session` backed by a `sessions` table, argon2id password hashes (NFR-4.1), three roles (manager / supervisor / worker), 30-minute idle timeout (NFR-4.3) |
+| Email | **lettre** over SMTP; **Mailpit** in Docker Compose for development (IR-3.1) |
+| Tests | `cargo test` + `#[sqlx::test]`; **Vitest** + Testing Library |
+| Lint | `cargo fmt --check`, `cargo clippy -- -D warnings`, ESLint |
+| Simulator | Dev-only `POST /api/sim/tick` + `apps/simulator` loop (C3: disabled in production) |
+| Dev / CI | Docker Compose (NFR-5.1), GitHub Actions running lint + tests on every push and pull request (NFR-5.2) |
 
-Constraint C2 (REQUIREMENTS §1.4): Rust for the server, PostgreSQL 16 for storage. Library choices (web framework, database crate, frontend framework, test tools) are recorded here once the team decides them.
+Constraint C2 (REQUIREMENTS §1.4): Rust for the server, PostgreSQL 16 for storage, JavaScript for the web client.
 
 ## 3. Architecture at a Glance
 
@@ -50,7 +54,7 @@ Constraint C2 (REQUIREMENTS §1.4): Rust for the server, PostgreSQL 16 for stora
 └──────────────────┘                               └────────────────────┘
 ```
 
-Requirements specification in [`docs/REQUIREMENTS.md`](./docs/REQUIREMENTS.md). Full feature matrix in [`docs/FEATURES.md`](./docs/FEATURES.md). UI mockups in [`docs/MOCKUPS.md`](./docs/MOCKUPS.md). Requirement → design → code → test tracking in [`docs/TRACEABILITY.md`](./docs/TRACEABILITY.md).
+Architecture, database schema, API contract and the team's implementation plan in [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md). Requirements specification in [`docs/REQUIREMENTS.md`](./docs/REQUIREMENTS.md). Full feature matrix in [`docs/FEATURES.md`](./docs/FEATURES.md). UI mockups in [`docs/MOCKUPS.md`](./docs/MOCKUPS.md). Requirement → design → code → test tracking in [`docs/TRACEABILITY.md`](./docs/TRACEABILITY.md).
 
 > **Source of truth.** The Step 1–2 report is the master copy of the requirements and design. Everything in `docs/` mirrors it. If you change a requirement or diagram, change the report and the repo together in the same pull request.
 
@@ -65,35 +69,40 @@ All diagrams, with sources and re-render instructions: [`docs/uml/`](./docs/uml)
 
 ## 5. Repository Layout
 
+Code is organized by the stereotypes of the design class model (entity / boundary / control, report 8.1 and Step 3 brief 3.1.2). Each file is named after its design class, so the traceability matrix can point at file paths. Owners of each file: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) §2.
+
 ```
 .
 ├── apps/
-│   ├── api/            # Rust API server (internal layout set in the architecture phase)
+│   ├── api/                    # Rust API server (one crate)
+│   │   ├── migrations/         # 0001_init.sql = whole MVP schema; later changes = new files
 │   │   ├── src/
-│   │   │   ├── routes/         # boundary: HTTP endpoints
-│   │   │   ├── realtime/       # boundary: WebSocket push
-│   │   │   ├── domain/         # control: ClockController, SwapController, …
-│   │   │   ├── db/             # entity: repositories for each table
-│   │   │   └── auth/           # sessions, role checks
-│   │   └── migrations/
-│   ├── web/            # JavaScript SPA (worker + supervisor + manager views)
+│   │   │   ├── main.rs  lib.rs  config.rs  state.rs  error.rs
+│   │   │   ├── boundary/       # «boundary»: http/ handlers, realtime.rs (WebSocket), email_notifier.rs
+│   │   │   ├── control/        # «control»: one file per control class (clock_controller.rs, …) + generator.rs
+│   │   │   ├── entity/         # «entity»: one file per entity (shift.rs, worker.rs, …) with its SQL
+│   │   │   ├── jobs.rs         # nightly auto-close (FR-2.5), missed-shift marker (FR-2.4.1)
+│   │   │   └── bin/seed.rs     # dev seed data (refuses to run in production)
+│   │   └── tests/              # integration tests, one file per part
+│   ├── web/                    # JavaScript SPA (React + Vite)
 │   │   └── src/
-│   │       ├── pages/          # one page per screen in REQUIREMENTS §4.1:
+│   │       ├── pages/          # «boundary»: one page per screen in REQUIREMENTS §4.1:
 │   │       │                   #   ClockKiosk, LogIn, WorkerHome, MySchedule,
 │   │       │                   #   OpenShifts, SwapInbox, TimeOff, Availability,
 │   │       │                   #   SupervisorQueue, ScheduleBuilder, LiveRoster,
 │   │       │                   #   Timesheets, UserAdmin
-│   │       ├── components/
-│   │       ├── hooks/
-│   │       └── api/            # client wrappers for the REST API
-│   └── simulator/      # synthetic clock events for the demo
+│   │       ├── components/  auth/  styles/
+│   │       └── api/            # client.js (REST wrapper) + realtime.js (useRoom hook)
+│   └── simulator/              # synthetic clock events for the demo (dev only)
 ├── docs/
+│   ├── ARCHITECTURE.md         # architecture + implementation plan (Step 3)
 │   ├── REQUIREMENTS.md
 │   ├── FEATURES.md
-│   ├── MOCKUPS.md       # + mockups/ (screen images)
+│   ├── MOCKUPS.md              # + mockups/ (screen images)
 │   ├── TRACEABILITY.md
-│   └── uml/             # src/ (diagram sources) + img/ (SVG, PNG)
-├── docker-compose.yml   # (added in the project setup PR)
+│   ├── testing/                # Step 3 test cases and results
+│   └── uml/                    # src/ (diagram sources) + img/ (SVG, PNG)
+├── docker-compose.yml          # (added in the project setup PR)
 └── README.md
 ```
 
@@ -116,6 +125,8 @@ All diagrams, with sources and re-render instructions: [`docs/uml/`](./docs/uml)
 > **Planned vs. actual.** `scheduled_shifts` is the schedule a manager publishes; `shifts` is what actually happened on the floor. Clock-in resolves a worker to a `scheduled_shift` when one exists for that window, which is how late / early / missed can be flagged.
 
 ## 7. API Surface (selected)
+
+Every path below is served under the **`/api`** prefix (for example `POST /api/kiosk/badge-tap`). The full contract for every MVP endpoint, with request and response bodies, error codes and the shared error format, is in [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) §4–§5. That file wins if the two ever disagree.
 
 | Method | Path | Notes |
 |---|---|---|
@@ -162,11 +173,18 @@ Planned seed accounts (dev only; the seed step must refuse to run in production)
 
 ## 9. Testing
 
-Backend tests run with `cargo test`; frontend tests with the test runner chosen for the web client. CI runs lint and all tests on every push to `main` and on pull requests (NFR-5.2). Step 3 test cases (equivalence classes, boundary values, basis paths) are tracked in [`docs/TRACEABILITY.md`](./docs/TRACEABILITY.md).
+Backend tests run with `cargo test`; frontend tests with the test runner chosen for the web client. CI runs lint and all tests on every push to `main` and on pull requests (NFR-5.2). Step 3 test cases (equivalence classes, boundary values, basis paths) and their results live in `docs/testing/` and are traced in [`docs/TRACEABILITY.md`](./docs/TRACEABILITY.md).
 
 ## 10. Team
 
 CIS 375, Fall 2026 — University of Michigan–Dearborn.
+
+| Member | GitHub | Step 3 implementation part |
+|---|---|---|
+| Daniel Skliarov | [@Kcrill](https://github.com/Kcrill) | P1 Clock & Roster (kiosk, badge tap, live roster, timesheets) |
+| Jimmie Turner | | P2 Scheduling (demand templates, generator, Schedule Builder, publish) |
+| Yaseen | | P3 Worker self-service & swaps (Worker Home, My Schedule, Open Shifts, Availability, swaps) |
+| Alpaslan Arslan | [@alpaslan-exe](https://github.com/alpaslan-exe) | P4 Accounts, platform & time off (auth, User Admin, time off, Docker, CI) |
 
 ## 11. License
 
