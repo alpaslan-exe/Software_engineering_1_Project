@@ -1,0 +1,63 @@
+# Author: Alpaslan Arslan (P4 Accounts, platform & time off)
+# Full development stack in one command (NFR-5.1): docker compose up
+# Every port is bound to 127.0.0.1 only; the database is never public (NFR-4.4).
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: shiftdeck
+      POSTGRES_PASSWORD: shiftdeck
+      POSTGRES_DB: shiftdeck
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shiftdeck"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:8025:8025" # web inbox: http://localhost:8025
+
+  api:
+    build: ./apps/api
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgres://shiftdeck:shiftdeck@db:5432/shiftdeck
+      BIND_ADDR: 0.0.0.0:3000
+      ORG_TZ: America/Detroit
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      MAIL_FROM: "ShiftDeck <no-reply@shiftdeck.local>"
+      SIM_ENABLED: "false"
+      RUST_LOG: info
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    ports:
+      - "127.0.0.1:3000:3000"
+
+  web:
+    image: node:22-alpine
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    environment:
+      VITE_API_TARGET: http://api:3000
+    volumes:
+      - ./apps/web:/app
+      - web-node-modules:/app/node_modules
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:5173:5173"
+
+volumes:
+  db-data:
+  web-node-modules:
