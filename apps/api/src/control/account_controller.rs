@@ -33,6 +33,8 @@ pub struct WorkerPatch {
     pub active: Option<bool>,
 }
 
+/// `AccountController` «control»: Manage User Accounts and Set Hour Caps.
+/// Stateless; every method takes its inputs.
 pub struct AccountController;
 
 impl AccountController {

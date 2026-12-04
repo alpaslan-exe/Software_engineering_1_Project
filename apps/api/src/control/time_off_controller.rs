@@ -32,6 +32,8 @@ pub struct Decision {
     pub worker_user_id: Option<i64>,
 }
 
+/// `TimeOffController` «control»: Request Time Off and Decide Time-Off Request.
+/// Stateless; every method takes its inputs, including `now`.
 pub struct TimeOffController;
 
 impl TimeOffController {
