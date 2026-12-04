@@ -71,6 +71,76 @@ impl Employee {
             .fetch_optional(ex)
             .await
     }
+
+    /// Every account with its linked worker record, by username.
+    pub async fn list_with_worker<'e>(
+        ex: impl PgExecutor<'e>,
+    ) -> Result<Vec<AccountView>, sqlx::Error> {
+        sqlx::query_as::<_, AccountView>(
+            "SELECT u.id, u.username, u.role, u.active, w.id AS worker_id
+               FROM users u LEFT JOIN workers w ON w.user_id = u.id
+              ORDER BY u.username",
+        )
+        .fetch_all(ex)
+        .await
+    }
+
+    /// One account with its linked worker record.
+    pub async fn view<'e>(
+        ex: impl PgExecutor<'e>,
+        id: i64,
+    ) -> Result<Option<AccountView>, sqlx::Error> {
+        sqlx::query_as::<_, AccountView>(
+            "SELECT u.id, u.username, u.role, u.active, w.id AS worker_id
+               FROM users u LEFT JOIN workers w ON w.user_id = u.id
+              WHERE u.id = $1",
+        )
+        .bind(id)
+        .fetch_optional(ex)
+        .await
+    }
+
+    /// Inserts a new, active account (FR-1.5).
+    pub async fn insert<'e>(
+        ex: impl PgExecutor<'e>,
+        username: &str,
+        password_hash: &str,
+        role: Role,
+    ) -> Result<i64, sqlx::Error> {
+        sqlx::query_scalar::<_, i64>(
+            "INSERT INTO users (username, password_hash, role) VALUES ($1, $2, $3) RETURNING id",
+        )
+        .bind(username)
+        .bind(password_hash)
+        .bind(role.as_str())
+        .fetch_one(ex)
+        .await
+    }
+
+    /// Enables or disables an account (FR-1.6).
+    pub async fn set_active<'e>(
+        ex: impl PgExecutor<'e>,
+        id: i64,
+        active: bool,
+    ) -> Result<(), sqlx::Error> {
+        sqlx::query("UPDATE users SET active = $2 WHERE id = $1")
+            .bind(id)
+            .bind(active)
+            .execute(ex)
+            .await
+            .map(|_| ())
+    }
+}
+
+/// The API view of an account (`GET /api/accounts`).
+#[derive(Clone, Debug, Serialize, PartialEq, sqlx::FromRow)]
+#[serde(rename_all = "camelCase")]
+pub struct AccountView {
+    pub id: i64,
+    pub username: String,
+    pub role: String,
+    pub active: bool,
+    pub worker_id: Option<i64>,
 }
 
 #[cfg(test)]
