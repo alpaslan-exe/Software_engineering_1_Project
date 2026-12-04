@@ -1,0 +1,77 @@
+# Author: Alpaslan Arslan (P4 Accounts, platform & time off)
+# Lint and automated tests on every push to main and every pull request (NFR-5.2).
+# Branch protection requires the two checks below by name: rust and web.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    name: rust
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: shiftdeck
+          POSTGRES_PASSWORD: shiftdeck
+          POSTGRES_DB: shiftdeck
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U shiftdeck"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      CARGO_TERM_COLOR: always
+      # #[sqlx::test] creates a fresh database per test from this server.
+      DATABASE_URL: postgres://shiftdeck:shiftdeck@localhost:5432/shiftdeck
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/api
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+
+  web:
+    name: web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The web client lands in P3's skeleton PR; until then this job passes
+      # without running anything.
+      - id: present
+        run: |
+          if [ -f apps/web/package.json ]; then echo "web=true" >> "$GITHUB_OUTPUT"; else echo "web=false" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.present.outputs.web == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - if: steps.present.outputs.web == 'true'
+        working-directory: apps/web
+        run: npm ci
+      - if: steps.present.outputs.web == 'true'
+        working-directory: apps/web
+        run: npm run lint
+      - if: steps.present.outputs.web == 'true'
+        working-directory: apps/web
+        run: npm test

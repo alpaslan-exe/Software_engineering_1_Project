@@ -150,15 +150,75 @@ All diagrams, with sources and re-render instructions: [`docs/uml/`](./docs/uml)
 
 ## 8. Running Locally
 
-Set up in the project setup PR, after the architecture phase picks the frameworks. Target: one `docker compose up` starts the database, the API, the web client and a test mail server (NFR-5.1).
+You need Docker. One command starts the database, the API, the web client and a test mail server (NFR-5.1):
 
-Planned seed accounts (dev only; the seed step must refuse to run in production):
+```bash
+docker compose up --build
+```
+
+| Service | URL | Notes |
+|---|---|---|
+| Web client | http://localhost:5173 | Vite dev server; proxies `/api` and `/api/ws` to the API |
+| API | http://localhost:3000/api | Rust (Axum); runs migrations on start-up |
+| Mailpit | http://localhost:8025 | Every email the system sends lands here (IR-3.1) |
+| PostgreSQL 16 | `localhost:5432`, db/user/password `shiftdeck` | Bound to 127.0.0.1 only (NFR-4.4) |
+
+Load the demo data once the stack is up (dev only; the seed refuses to run when `APP_ENV=production`):
+
+```bash
+docker compose exec api seed
+```
+
+Seed accounts (password = username, dev only):
 
 | Role | Username | Password |
 |---|---|---|
 | Manager | `manager` | `manager` |
 | Supervisor | `super` | `super` |
-| Worker | `worker1` | `worker1` |
+| Worker | `worker1` … `worker8` | same as username |
+
+Kiosks: open `http://localhost:5173/kiosk?key=dev-kiosk-pack` (also `dev-kiosk-recv`, `dev-kiosk-front`). The page keeps the key and sends it with every badge tap (NFR-4.5).
+
+### Running the API without Docker
+
+```bash
+cd apps/api
+export DATABASE_URL=postgres://shiftdeck:shiftdeck@localhost:5432/shiftdeck
+cargo run                 # API on :3000
+cargo test                # needs DATABASE_URL; each DB test gets a fresh database
+cargo fmt && cargo clippy --all-targets -- -D warnings
+```
+
+### Configuration
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `DATABASE_URL` | (required) | PostgreSQL connection string |
+| `APP_ENV` | `development` | `production` sets the `Secure` cookie flag and disables the simulator and seed (C3) |
+| `BIND_ADDR` | `0.0.0.0:3000` | API listen address |
+| `ORG_TZ` | `America/Detroit` | Time zone of shift, slot and availability times |
+| `SMTP_HOST`, `SMTP_PORT` | unset, `1025` | SMTP server; when `SMTP_HOST` is unset, emails are only logged |
+| `MAIL_FROM` | `ShiftDeck <no-reply@shiftdeck.local>` | Sender address |
+| `SIM_ENABLED` | `false` | Turns on `POST /api/sim/tick` outside production (C3) |
+
+### Production notes
+
+All browser traffic must use TLS (NFR-4.2). Put the API and the built web client behind a reverse proxy that terminates TLS, for example Caddy:
+
+```
+shiftdeck.example.edu {
+    handle /api/* {
+        reverse_proxy 127.0.0.1:3000
+    }
+    handle {
+        root * /srv/shiftdeck/web
+        try_files {path} /index.html
+        file_server
+    }
+}
+```
+
+Set `APP_ENV=production`, point `SMTP_HOST` at the real mail provider, and keep PostgreSQL on a private network (NFR-4.4).
 
 ## 9. Testing
 
@@ -170,4 +230,4 @@ CIS 375, Fall 2026 — University of Michigan–Dearborn.
 
 ## 11. License
 
-MIT (the `LICENSE` file is added in the project setup PR).
+MIT. See [`LICENSE`](./LICENSE).

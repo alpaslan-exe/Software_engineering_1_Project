@@ -1,0 +1,16 @@
+# Rust
+apps/api/target/
+
+# Node
+node_modules/
+apps/web/dist/
+apps/web/coverage/
+
+# Local env and editor files
+.env
+.env.*
+!.env.example
+.DS_Store
+*.swp
+.idea/
+.vscode/
