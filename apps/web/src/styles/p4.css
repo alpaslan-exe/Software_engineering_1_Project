@@ -1,0 +1,502 @@
+/* @author Alpaslan Arslan (P4)
+ * Styles for Log In, User Admin, Time Off and the time-off approval panel.
+ * Mobile-first (NFR-1.1: no horizontal scroll at 360 px). Colors come from the
+ * shared variables in styles/app.css when present, with the mockup palette as
+ * the fallback.
+ */
+
+.p4-page,
+.p4-login,
+.p4-panel,
+.p4-overlay {
+  --p4-ink: var(--color-ink, #17262b);
+  --p4-muted: var(--color-muted, #5d6b70);
+  --p4-line: var(--color-line, #e3e8e6);
+  --p4-bg: var(--color-bg, #f6f8f7);
+  --p4-surface: var(--color-surface, #ffffff);
+  --p4-primary: var(--color-primary, #2f7d6d);
+  --p4-primary-soft: var(--color-primary-soft, #e3f2ee);
+  --p4-warn: var(--color-warn, #b26a00);
+  --p4-danger: var(--color-danger, #c0392b);
+  --p4-danger-soft: var(--color-danger-soft, #fdecea);
+  --p4-radius: var(--radius, 10px);
+  color: var(--p4-ink);
+}
+
+.p4-page {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.p4-page__head h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.p4-page__head--split {
+  display: grid;
+  gap: 12px;
+}
+
+.p4-eyebrow {
+  margin: 0 0 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--p4-primary);
+}
+
+.p4-muted {
+  color: var(--p4-muted);
+  margin: 4px 0 0;
+}
+
+.p4-subhead {
+  font-size: 1.1rem;
+  margin: 8px 0 0;
+}
+
+.p4-card {
+  background: var(--p4-surface);
+  border: 1px solid var(--p4-line);
+  border-radius: var(--p4-radius);
+  padding: 16px;
+}
+
+/* Buttons */
+.p4-btn {
+  font: inherit;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--p4-line);
+  background: var(--p4-surface);
+  color: var(--p4-ink);
+  cursor: pointer;
+}
+.p4-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.p4-btn--primary {
+  background: var(--p4-primary);
+  border-color: var(--p4-primary);
+  color: #fff;
+  font-weight: 600;
+}
+.p4-btn--block {
+  width: 100%;
+}
+.p4-btn--small {
+  min-height: 32px;
+  padding: 4px 10px;
+}
+.p4-icon-btn {
+  font: inherit;
+  border: 0;
+  background: transparent;
+  color: var(--p4-muted);
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+.p4-icon-btn:hover {
+  background: var(--p4-bg);
+}
+.p4-link {
+  font: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+.p4-warn {
+  color: var(--p4-warn);
+}
+.p4-danger {
+  color: var(--p4-danger);
+}
+.p4-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Messages */
+.p4-error,
+.p4-notice {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+.p4-error {
+  background: var(--p4-danger-soft);
+  color: var(--p4-danger);
+}
+.p4-notice {
+  background: var(--p4-primary-soft);
+  color: var(--p4-primary);
+}
+.p4-field-error {
+  color: var(--p4-danger);
+  font-size: 0.85rem;
+  flex-basis: 100%;
+}
+
+/* Forms */
+.p4-form {
+  display: grid;
+  gap: 12px;
+}
+.p4-form__row {
+  display: grid;
+  gap: 12px;
+}
+.p4-field {
+  display: grid;
+  gap: 4px;
+  font-size: 0.9rem;
+  min-width: 0;
+}
+.p4-field span {
+  font-weight: 600;
+}
+.p4-field input,
+.p4-field select,
+.p4-field textarea,
+.p4-filters input,
+.p4-filters select,
+.p4-cap-form input {
+  font: inherit;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--p4-line);
+  border-radius: 8px;
+  background: var(--p4-surface);
+  color: var(--p4-ink);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Log In */
+.p4-login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--p4-bg);
+}
+.p4-login__card {
+  width: 100%;
+  max-width: 380px;
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+}
+.p4-login__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.p4-login__brand h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+.p4-login__logo {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--p4-primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+/* Stats */
+.p4-stats {
+  display: grid;
+  gap: 12px;
+}
+.p4-stat {
+  display: grid;
+  gap: 4px;
+}
+.p4-stat span {
+  color: var(--p4-muted);
+}
+.p4-stat strong {
+  font-size: 2rem;
+  line-height: 1.1;
+}
+.p4-stat small {
+  color: var(--p4-muted);
+}
+.p4-stat--accent {
+  background: var(--p4-primary-soft);
+  border-color: transparent;
+}
+.p4-stat--accent strong {
+  color: var(--p4-primary);
+}
+
+/* Table */
+.p4-table-card {
+  padding: 0;
+  overflow: hidden;
+}
+.p4-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 12px 12px 0;
+  border-bottom: 1px solid var(--p4-line);
+}
+.p4-tabs button {
+  font: inherit;
+  border: 0;
+  background: none;
+  padding: 8px 12px;
+  cursor: pointer;
+  color: var(--p4-muted);
+  border-bottom: 2px solid transparent;
+}
+.p4-tabs button[aria-selected='true'] {
+  color: var(--p4-ink);
+  border-bottom-color: var(--p4-primary);
+  font-weight: 600;
+}
+.p4-filters {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+}
+.p4-table-wrap {
+  overflow-x: auto;
+}
+.p4-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+.p4-table th {
+  text-align: left;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--p4-muted);
+  background: var(--p4-bg);
+  padding: 10px 12px;
+  white-space: nowrap;
+}
+.p4-table td {
+  padding: 10px 12px;
+  border-top: 1px solid var(--p4-line);
+  vertical-align: middle;
+}
+.p4-row--off td {
+  color: var(--p4-muted);
+}
+.p4-table-foot,
+.p4-empty {
+  padding: 12px;
+  margin: 0;
+}
+.p4-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.p4-person div {
+  display: grid;
+}
+.p4-person small {
+  color: var(--p4-muted);
+}
+.p4-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--p4-primary-soft);
+  color: var(--p4-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.p4-cap {
+  white-space: nowrap;
+}
+.p4-cap-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.p4-cap-form input {
+  width: 72px;
+}
+
+/* Pills */
+.p4-pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  background: var(--p4-bg);
+  border: 1px solid var(--p4-line);
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+.p4-pill--active,
+.p4-pill--approved {
+  background: var(--p4-primary-soft);
+  border-color: transparent;
+  color: var(--p4-primary);
+}
+.p4-pill--off,
+.p4-pill--denied {
+  background: var(--p4-danger-soft);
+  border-color: transparent;
+  color: var(--p4-danger);
+}
+.p4-pill--pending {
+  background: #fff4e0;
+  border-color: transparent;
+  color: var(--p4-warn);
+}
+.p4-count {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--p4-primary-soft);
+  color: var(--p4-primary);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* Row menu */
+.p4-menu {
+  position: relative;
+}
+.p4-menu__list {
+  position: absolute;
+  right: 0;
+  z-index: 10;
+  min-width: 200px;
+  margin: 4px 0 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--p4-surface);
+  border: 1px solid var(--p4-line);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+}
+.p4-menu__list button {
+  font: inherit;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: inherit;
+}
+.p4-menu__list button:hover {
+  background: var(--p4-bg);
+}
+.p4-menu__list .p4-danger {
+  color: var(--p4-danger);
+}
+
+/* Lists (Time Off, approval panel) */
+.p4-panel {
+  display: grid;
+  gap: 12px;
+}
+.p4-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.p4-list__item {
+  display: grid;
+  gap: 10px;
+}
+.p4-list__item p {
+  margin: 2px 0 0;
+}
+.p4-list__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Dialog */
+.p4-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(0 0 0 / 0.35);
+}
+.p4-dialog {
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+.p4-dialog__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.p4-dialog__head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.p4-dialog__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .p4-page {
+    padding: 24px;
+  }
+  .p4-form__row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .p4-filters {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .p4-list__item {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+}
+
+@media (min-width: 900px) {
+  .p4-page__head--split {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+  .p4-stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

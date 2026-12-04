@@ -1,5 +1,8 @@
 //! «entity» classes: one file per entity, holding its struct and its SQL.
 //! Entity files belong to their table's owner (ARCHITECTURE §2, §8).
 
+// P4 Accounts, platform & time off
 pub mod employee;
 pub mod session;
+pub mod time_off_request;
+pub mod worker;

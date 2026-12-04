@@ -125,3 +125,13 @@ where
             .map_err(|rejection| AppError::bad_request(rejection.body_text()))
     }
 }
+
+/// Serde helper for PATCH bodies: tells "field absent" (`None`) from
+/// "field is null" (`Some(None)`). Use with `#[serde(default, deserialize_with = "double_option")]`.
+pub fn double_option<'de, T, D>(de: D) -> Result<Option<Option<T>>, D::Error>
+where
+    T: serde::Deserialize<'de>,
+    D: serde::Deserializer<'de>,
+{
+    serde::Deserialize::deserialize(de).map(Some)
+}
