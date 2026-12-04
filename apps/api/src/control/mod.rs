@@ -12,3 +12,4 @@ pub mod swap_controller;
 // P1 Clock & Roster
 pub mod clock_controller;
 pub mod roster_controller;
+pub mod timesheet_controller;
