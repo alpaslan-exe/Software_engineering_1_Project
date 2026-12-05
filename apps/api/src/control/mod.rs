@@ -4,5 +4,8 @@
 pub mod account_controller;
 pub mod auth_controller;
 pub mod time_off_controller;
-// P3 Worker self-service & swaps (interface stub, section 8)
+// P3 Worker self-service & swaps
+pub mod availability_controller;
+pub mod p3_glue;
+pub mod shift_claim_controller;
 pub mod swap_controller;

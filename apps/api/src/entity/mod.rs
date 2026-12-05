@@ -6,3 +6,6 @@ pub mod employee;
 pub mod session;
 pub mod time_off_request;
 pub mod worker;
+// P3 Worker self-service & swaps
+pub mod availability;
+pub mod swap_request;
