@@ -13,3 +13,6 @@ pub mod swap_controller;
 pub mod clock_controller;
 pub mod roster_controller;
 pub mod timesheet_controller;
+// P2 Scheduling
+pub mod generator;
+pub mod schedule_controller;
