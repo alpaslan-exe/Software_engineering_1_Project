@@ -9,6 +9,7 @@ pub mod config;
 pub mod control;
 pub mod entity;
 pub mod error;
+pub mod jobs;
 pub mod state;
 
 use axum::Router;
