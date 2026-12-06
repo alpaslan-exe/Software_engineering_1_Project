@@ -73,6 +73,17 @@ describe('ClockKiosk (IR-1.1, UC-02, UC-03)', () => {
     expect(await screen.findByText('Unknown badge')).toBeInTheDocument();
   });
 
+  it('echoes the badge while it is typed and clears it on Enter', async () => {
+    mockServer(() => json(200, { action: 'clock_in', firstName: 'Ana', minutesLate: null, durationMinutes: null, shiftId: 9 }));
+    render(<ClockKiosk />);
+    await screen.findByText('Packing');
+    await userEvent.type(screen.getByLabelText('Badge'), 'B10');
+    expect(screen.getByTestId('kiosk-typed')).toHaveTextContent('Badge: B10');
+    await userEvent.type(screen.getByLabelText('Badge'), '01{Enter}');
+    expect(await screen.findByText('Welcome, Ana')).toBeInTheDocument();
+    expect(screen.getByTestId('kiosk-typed')).not.toHaveTextContent('Badge:');
+  });
+
   it('asks for a kiosk key when the stored one is rejected (NFR-4.5)', async () => {
     vi.stubGlobal('fetch', vi.fn(() => json(401, { error: { code: 'INVALID_KIOSK_KEY', message: 'Invalid kiosk key' } })));
     render(<ClockKiosk />);

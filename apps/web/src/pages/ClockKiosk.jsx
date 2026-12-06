@@ -6,6 +6,8 @@
  * One tap toggles in/out (FR-2.1.2); the result shows for 5 s, then the prompt
  * returns. The same badge again within 60 s re-shows the last message and
  * records nothing (FR-2.1.7); a different badge interrupts a message (FR-2.1.8).
+ * While characters arrive, a line under the panel echoes them ("Badge: B10"),
+ * so someone typing a badge by hand can see what they entered; Enter clears it.
  *
  * Set-up: open /kiosk?key=<kiosk key> once. The key is kept in this browser
  * (localStorage) and removed from the address bar.
@@ -163,6 +165,9 @@ export default function ClockKiosk() {
           </>
         )}
       </section>
+      <p className="kiosk-typed" data-testid="kiosk-typed">
+        {badge ? `Badge: ${badge}` : ' '}
+      </p>
       <form onSubmit={onSubmit} className="kiosk-input">
         <label>
           <span className="visually-hidden">Badge</span>
