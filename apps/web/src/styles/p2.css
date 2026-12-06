@@ -1,0 +1,17 @@
+/* @author Daniel Skliarov (P2). Schedule Builder. */
+.builder-controls { align-items: flex-end; gap: .75rem; flex-wrap: wrap; }
+.note.warn { background: #fff1d6; color: var(--warn); }
+ul.note.warn { padding-left: 1.6rem; }
+.builder .stat-warn b { color: var(--warn); }
+.builder-grid-wrap { overflow-x: auto; padding: 0; }
+.builder-grid { border-collapse: collapse; width: 100%; min-width: 900px; font-size: .85rem; }
+.builder-grid th, .builder-grid td { border-bottom: 1px solid var(--line); padding: .4rem; vertical-align: top; text-align: left; }
+.builder-grid thead th { background: #f4f7f6; position: sticky; top: 0; }
+.builder-grid tbody th { white-space: nowrap; width: 11rem; }
+.builder-grid tbody th .muted { display: block; font-weight: 400; }
+.builder-grid tbody th .over { color: var(--err); }
+.builder-grid tbody tr:hover { background: #f8fbfa; }
+.lane-unfilled { background: #fffaf0; }
+.chip { background: var(--accent-soft); color: var(--ink); border-radius: 6px; padding: .2rem .4rem; margin: .15rem 0; white-space: nowrap; }
+.chip[draggable='true'] { cursor: grab; }
+.chip-open { background: #fff1d6; color: var(--warn); border: 1px dashed var(--warn); }
