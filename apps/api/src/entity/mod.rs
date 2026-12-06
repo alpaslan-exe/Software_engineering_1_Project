@@ -9,3 +9,8 @@ pub mod worker;
 // P3 Worker self-service & swaps
 pub mod availability;
 pub mod swap_request;
+// P1 Clock & Roster
+pub mod kiosk;
+pub mod live_roster;
+pub mod shift;
+pub mod station;

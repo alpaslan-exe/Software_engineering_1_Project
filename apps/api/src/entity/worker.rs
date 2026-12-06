@@ -162,6 +162,21 @@ impl Worker {
             .await
             .map(|_| ())
     }
+
+    /// P1 (badge tap, FR-2.1.1, FR-1.10): the **active** worker with this badge,
+    /// locked for the transaction so two taps of one badge run one after the other.
+    /// An inactive worker's badge is treated as unknown.
+    pub async fn find_active_by_badge_for_update<'e>(
+        ex: impl PgExecutor<'e>,
+        badge_id: &str,
+    ) -> Result<Option<Worker>, sqlx::Error> {
+        sqlx::query_as::<_, Worker>(
+            "SELECT * FROM workers WHERE badge_id = $1 AND active FOR UPDATE",
+        )
+        .bind(badge_id)
+        .fetch_optional(ex)
+        .await
+    }
 }
 
 /// Input for a new worker record.
