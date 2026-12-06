@@ -9,3 +9,6 @@ pub mod availability_controller;
 pub mod p3_glue;
 pub mod shift_claim_controller;
 pub mod swap_controller;
+// P1 Clock & Roster
+pub mod clock_controller;
+pub mod roster_controller;
