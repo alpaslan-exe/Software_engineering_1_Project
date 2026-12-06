@@ -18,3 +18,6 @@
 .tag-late { background: #fff1d6; color: var(--warn); }
 .stat-warn b { color: var(--warn); }
 textarea { padding: .5rem; border: 1px solid var(--line); border-radius: 8px; font: inherit; width: 100%; }
+.timesheet-filters { align-items: flex-end; margin-top: 0; }
+.tag-early, .tag-forced { background: #fde8e6; color: var(--err); }
+.tag-auto_closed { background: #e6ece9; color: var(--ink-2); }

@@ -46,8 +46,8 @@ async fn run() -> Result<(), String> {
     let mailer = EmailNotifier::from_config(&cfg);
     let bind_addr = cfg.bind_addr.clone();
     let state = AppState::new(db, Hub::new(), mailer, cfg);
-    // Background jobs (P1: nightly auto-close, every-minute missed marker) are
-    // spawned here with `state.clone()` once they land.
+    // Background jobs (P1): every-minute missed marker, nightly auto-close.
+    shiftdeck_api::jobs::spawn(state.clone());
 
     let listener = tokio::net::TcpListener::bind(&bind_addr)
         .await

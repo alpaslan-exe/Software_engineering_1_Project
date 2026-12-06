@@ -14,6 +14,7 @@ pub mod kiosk;
 pub mod live_roster;
 pub mod shift;
 pub mod station;
+pub mod timesheet;
 // P2 Scheduling
 pub mod demand_template;
 pub mod schedule_run;
