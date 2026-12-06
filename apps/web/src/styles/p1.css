@@ -1,0 +1,20 @@
+/* @author Daniel Skliarov (P1). Clock Kiosk and Live Roster. */
+.kiosk { min-height: 100vh; background: var(--ink); color: #fff; display: flex; flex-direction: column; padding: 1.5rem; }
+.kiosk-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.25rem; color: #a9c3bb; }
+.kiosk-clock { font-size: 2rem; color: #fff; font-variant-numeric: tabular-nums; }
+.kiosk-panel { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+  border-radius: 18px; margin: 1.5rem 0; background: #1f3a42; transition: background .2s; }
+.kiosk-title { font-size: clamp(2rem, 6vw, 4rem); font-weight: 700; margin: 0; }
+.kiosk-detail { font-size: clamp(1.1rem, 3vw, 1.8rem); margin: .5rem 0 0; color: #d6e6e0; }
+.kiosk-in { background: var(--accent); }
+.kiosk-out { background: #35556a; }
+.kiosk-error { background: var(--err); }
+.kiosk-typed { margin: -0.75rem 0 0; min-height: 2rem; text-align: center; font-size: 1.5rem; color: #a9c3bb; letter-spacing: .05em; font-variant-numeric: tabular-nums; }
+.kiosk-input { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.kiosk-setup { align-items: center; justify-content: center; }
+.kiosk-setup form { width: 100%; max-width: 360px; }
+.kiosk-setup input { width: 100%; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.tag-late { background: #fff1d6; color: var(--warn); }
+.stat-warn b { color: var(--warn); }
+textarea { padding: .5rem; border: 1px solid var(--line); border-radius: 8px; font: inherit; width: 100%; }
