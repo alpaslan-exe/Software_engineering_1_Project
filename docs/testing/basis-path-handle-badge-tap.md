@@ -78,3 +78,5 @@ test result: ok. 5 passed; 0 failed
 ```
 
 All 5 independent paths pass, so every statement and branch of `handle_badge_tap` has been executed.
+
+**CI run:** the same tests run automatically on every push and pull request. Green run on `main` at commit `ce97d34` (Dec 6, 2026), the last code change before submission, with all 5 tests in `p1_clock_basis_path` passing: [GitHub Actions run 47716177699](https://github.com/alpaslan-exe/Software_engineering_1_Project/actions/runs/47716177699).

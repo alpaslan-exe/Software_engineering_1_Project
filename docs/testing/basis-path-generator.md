@@ -99,3 +99,5 @@ test result: ok. 6 passed; 0 failed
 All 6 independent paths pass. The rule helpers have their own unit tests in the same file (tie-breaks by
 fewest minutes then lowest ID, hour cap, time off, `unavailable` windows, overlaps, unit order, coverage,
 and 50 workers × one week finishing in well under a second for NFR-2.3).
+
+**CI run:** the same tests run automatically on every push and pull request. Green run on `main` at commit `ce97d34` (Dec 6, 2026), the last code change before submission, with all 6 `bp_g` tests passing: [GitHub Actions run 47716177699](https://github.com/alpaslan-exe/Software_engineering_1_Project/actions/runs/47716177699).
