@@ -20,9 +20,12 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = useCallback(async (username, password) => {
-    const res = await api.post('/auth/login', { username, password }); // 200 { user }
-    setUser(res.user);
-    return res.user;
+    // The server answers 200 with the same body as GET /api/me (the user itself);
+    // accept a { user } wrapper too, as the architecture doc once described.
+    const res = await api.post('/auth/login', { username, password });
+    const me = res?.user ?? res;
+    setUser(me);
+    return me;
   }, []);
 
   const logout = useCallback(async () => {

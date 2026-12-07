@@ -399,7 +399,7 @@ The 39 endpoints below are the contract. A change needs a PR that edits this sec
 
 | Method + path | Who | Request | Success | Extra errors | Req |
 | --- | --- | --- | --- | --- | --- |
-| `POST /api/auth/login` | public | `{username, password}` | 200 `{user}` (same as `/me`) + `Set-Cookie` | 401 `INVALID_CREDENTIALS` | FR-1.1–1.1.2 |
+| `POST /api/auth/login` | public | `{username, password}` | 200 user, same body as `/me` + `Set-Cookie` | 401 `INVALID_CREDENTIALS` | FR-1.1–1.1.2 |
 | `POST /api/auth/logout` | Any | — | 204, cookie cleared | — | FR-1.2 |
 | `GET /api/me` | Any | — | `{id, username, role, workerId, worker}`; `worker` = `{firstName, lastName, hourCap}`, both null when not linked | 401 `SESSION_EXPIRED` | FR-1.3, 1.12 |
 | `GET /api/accounts` | M | — | `[{id, username, role, active, workerId}]` | — | FR-1.5–1.7 |
