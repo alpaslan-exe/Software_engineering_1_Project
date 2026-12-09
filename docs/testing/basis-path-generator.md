@@ -100,4 +100,4 @@ All 6 independent paths pass. The rule helpers have their own unit tests in the 
 fewest minutes then lowest ID, hour cap, time off, `unavailable` windows, overlaps, unit order, coverage,
 and 50 workers × one week finishing in well under a second for NFR-2.3).
 
-**CI run:** the same tests run automatically on every push and pull request. Green run on `main` at commit `ce97d34` (Dec 6, 2026), the last code change before submission, with all 6 `bp_g` tests passing: [GitHub Actions run 47716177699](https://github.com/alpaslan-exe/Software_engineering_1_Project/actions/runs/47716177699).
+**CI run:** the same tests run automatically on every push and pull request. Green run on `main` at commit `2a1b7fe` (Dec 8, 2026), after the last code change, with all 6 `bp_g` tests passing: [GitHub Actions run 48215489433](https://github.com/alpaslan-exe/Software_engineering_1_Project/actions/runs/48215489433).
