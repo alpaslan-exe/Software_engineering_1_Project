@@ -106,4 +106,4 @@ test result: ok. 18 passed; 0 failed
 
 Each test function is named after its ID (`bb_01_…` to `bb_17_…`), so a failure in CI points straight at a row above.
 
-**CI run:** the same tests run automatically on every push and pull request. Green run on `main` at commit `ce97d34` (Dec 6, 2026), the last code change before submission, with all 18 tests in `p1_clock_blackbox` passing: [GitHub Actions run 47716177699](https://github.com/alpaslan-exe/Software_engineering_1_Project/actions/runs/47716177699).
+**CI run:** the same tests run automatically on every push and pull request. Green run on `main` at commit `2a1b7fe` (Dec 8, 2026), after the last code change, with all 18 tests in `p1_clock_blackbox` passing: [GitHub Actions run 48215489433](https://github.com/alpaslan-exe/Software_engineering_1_Project/actions/runs/48215489433).
